@@ -116,7 +116,7 @@ function rRender(){const st=R.st,q=st.i!=null?RESPONSI[st.i]:null;
 AH.pages.online=()=>{if(!R)lobby();else render()};
 
 /* ---------- PERINGKAT ---------- */
-const GAMES=[['kilat','Kuis kilat'],['tebak','Tebak alat'],['misi','Misi kamar operasi'],['duel','Duel kuis online'],['mhs-kuis','Kuis kuliah (mahasiswa)'],['mhs-hitung','Hitung cepat (mahasiswa)'],['mhs-cocok','Cocokkan istilah (mahasiswa)']];
+const GAMES=[['tryout','Tryout UKOM (%)'],['kilat','Kuis kilat'],['tebak','Tebak alat'],['misi','Misi kamar operasi'],['duel','Duel kuis online'],['mhs-kuis','Kuis kuliah (mahasiswa)'],['mhs-hitung','Hitung cepat (mahasiswa)'],['mhs-cocok','Cocokkan istilah (mahasiswa)']];
 AH.pages.peringkat=async()=>{const r=$('#rankRoot');r.innerHTML=`<p class="lead">Skor terbaik setiap pengguna. Hanya nama yang ditampilkan.</p><div class="g2">${GAMES.map(([k,n])=>`<div class="card pad"><h3>${n}</h3><div id="rk_${k}"><p class="muted">Memuat…</p></div></div>`).join('')}</div>`;
- for(const [k] of GAMES){try{const rows=await DB.peringkat(k);$('#rk_'+k).innerHTML=rows.length?`<ol class="rank">${rows.map(x=>`<li class="${x.saya?'me':''}"><span>${esc(x.nama)}</span><b>${x.skor}${k==='misi'?'%':''}</b></li>`).join('')}</ol>`:'<p class="muted">Belum ada skor.</p>'}catch(e){$('#rk_'+k).innerHTML=`<p class="err">${esc(e.message)}</p>`}}};
+ for(const [k] of GAMES){try{const rows=await DB.peringkat(k);$('#rk_'+k).innerHTML=rows.length?`<ol class="rank">${rows.map(x=>`<li class="${x.saya?'me':''}"><span>${esc(x.nama)}</span><b>${x.skor}${k==='misi'||k==='tryout'?'%':''}</b></li>`).join('')}</ol>`:'<p class="muted">Belum ada skor.</p>'}catch(e){$('#rk_'+k).innerHTML=`<p class="err">${esc(e.message)}</p>`}}};
 };

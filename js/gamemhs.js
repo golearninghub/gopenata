@@ -31,7 +31,7 @@ function kuisMain(mk){const qs=shuffle(bank(mk)).slice(0,10);if(!qs.length){box(
    if(ok){G.combo++;G.ok++;G.sc+=100+left*5+(G.combo-1)*20}else G.combo=0;
    $('#gmFb').innerHTML=`<p class="fieldfb ${ok?'ok':'no'}">${ok?'Benar!':'Belum tepat.'}</p><p class="small">${esc(q.e||'')}</p><div class="btns"><button id="gmNext">${G.i+1<G.qs.length?'Soal berikutnya':'Lihat hasil'}</button></div>`;$('#gmNext').onclick=()=>{G.i++;show()}};
   box().querySelectorAll('.opt').forEach(b=>b.onclick=()=>jawab(+b.dataset.j));
-  tmr=setInterval(()=>{left--;const t=$('#gmT');if(t)t.style.width=(left/20*100)+'%';if(left<=0)jawab(-1)},1000)};
+  tmr=setInterval(()=>{if(!$('#gmT')){stop();return}left--;const t=$('#gmT');if(t)t.style.width=(left/20*100)+'%';if(left<=0)jawab(-1)},1000)};
  const selesai=()=>{DB.skor('mhs-kuis','solo',G.sc,{mk:G.mk,benar:G.ok});markStudy();box().innerHTML=`<h2>Hasil kuis kuliah</h2><p class="res">${G.sc}</p><p class="muted">${G.ok} dari ${G.qs.length} benar · ${esc(G.mk)}</p><div class="btns"><button id="gmUlang">Main lagi</button><button class="ghost" id="gmMenu">Pilih mata kuliah</button><a class="btn ghost" href="#peringkat">Papan peringkat</a></div>`;$('#gmUlang').onclick=()=>kuisMain(G.mk);$('#gmMenu').onclick=kuisMenu};
  show()}
 
@@ -53,7 +53,7 @@ function hitungStart(){stop();const H={sc:0,ok:0,n:0,combo:0,left:60,cur:null};
  $('#hF').onsubmit=e=>{e.preventDefault();const raw=$('#ha').value.trim().replace(',','.');if(!raw)return;const v=parseFloat(raw);H.n++;const ok=isFinite(v)&&Math.abs(v-H.cur.ans)<=Math.max(H.cur.tol,Math.abs(H.cur.ans)*.02);
   if(ok){H.ok++;H.combo++;H.sc+=10+(H.combo-1)*2}else H.combo=0;$('#hS').textContent=H.sc;
   const fb=$('#hFb');fb.className='small '+(ok?'benar':'salah');fb.textContent=(ok?'Benar! ':'Belum tepat. Soal tadi: ')+H.cur.e;if(!ok){$('#hF').classList.add('shake');setTimeout(()=>$('#hF').classList.remove('shake'),400)}next()};
- next();tmr=setInterval(()=>{H.left--;$('#hT').textContent=H.left;$('#hT').classList.toggle('low',H.left<=10);$('#hBar').style.width=(H.left/60*100)+'%';if(H.left<=0){stop();DB.skor('mhs-hitung','solo',H.sc,{benar:H.ok,n:H.n});markStudy();
+ next();const myT=tmr=setInterval(()=>{const hT=$('#hT'),hB=$('#hBar');if(!hT){clearInterval(myT);return}H.left--;hT.textContent=H.left;hT.classList.toggle('low',H.left<=10);if(hB)hB.style.width=(H.left/60*100)+'%';if(H.left<=0){stop();DB.skor('mhs-hitung','solo',H.sc,{benar:H.ok,n:H.n});markStudy();
   box().innerHTML=`<h2>Waktu habis</h2><p class="res">${H.sc}</p><p class="muted">${H.ok} benar dari ${H.n} jawaban</p><div class="btns"><button id="hAgain">Main lagi</button><a class="btn ghost" href="#peringkat">Papan peringkat</a></div>`;$('#hAgain').onclick=hitungStart}},1000)}
 
 /* ---------- COCOKKAN ISTILAH ---------- */

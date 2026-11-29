@@ -530,3 +530,74 @@ svg.area .hz{cursor:crosshair}
 @keyframes vtIn{from{opacity:0;transform:translateY(10px) scale(.995)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 @supports (view-transition-name:none){html.vt-ready [data-v]:not([hidden]){animation:none}}
+
+/* ===== emoji & stiker di chat ===== */
+.cpane{position:relative}
+.cinput .ic{min-height:46px;width:46px;padding:0;flex:none;border-radius:14px;background:rgba(255,255,255,.75)}
+.cinput .ic svg{width:22px;height:22px;stroke:var(--ink2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cinput .ic:hover svg{stroke:var(--g-deep)}
+.cinput .send{flex:none}
+.picker{position:absolute;left:12px;right:12px;bottom:78px;max-height:min(420px,60%);display:flex;flex-direction:column;z-index:5;animation:pkIn .32s cubic-bezier(.34,1.56,.64,1) both;overflow:hidden}
+@keyframes pkIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.pktabs{display:flex;gap:4px;padding:8px 8px 0;align-items:center}
+.pktabs button{background:transparent;color:var(--mute);box-shadow:none;border-color:transparent;min-height:36px;padding:6px 14px;font-size:13.5px;border-radius:10px}
+.pktabs button:hover{background:rgba(255,255,255,.8);color:var(--ink)}
+.pktabs button[aria-pressed=true]{background:#fff;color:var(--g-deep);box-shadow:0 0 0 1px var(--line)}
+.pktabs .pkx{margin-left:auto;font-size:20px;padding:4px 10px}
+.pkbody{overflow-y:auto;padding:8px 12px 14px;-webkit-overflow-scrolling:touch}
+.pkkat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pkkat button,.chipsm button{min-height:30px;padding:4px 11px;font-size:12.5px;border-radius:99px;background:rgba(255,255,255,.75);color:var(--ink2);border-color:var(--line);box-shadow:none}
+.pkkat button[aria-pressed=true],.chipsm button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chipsm{display:flex;gap:6px;flex-wrap:wrap}
+.emogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px}
+.emogrid button{min-height:42px;padding:0;font-size:24px;background:transparent;border-color:transparent;box-shadow:none;border-radius:12px;line-height:1}
+.emogrid button:hover{background:#fff;transform:scale(1.12)}
+.stkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.stkgrid button,.chars button{padding:4px;background:transparent;border-color:transparent;box-shadow:none;border-radius:18px;min-height:0;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .15s}
+.stkgrid button:hover{transform:scale(1.07) rotate(-2deg);background:rgba(255,255,255,.7)}
+.stk{width:100%;height:auto;display:block}
+.buat{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:16px;align-items:start}
+.bprev{position:sticky;top:0;filter:drop-shadow(0 10px 16px rgba(22,60,38,.2))}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px}
+.chars button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 2px var(--g)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line2);box-shadow:none}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--g)}
+.cb.stkb{background:transparent!important;box-shadow:none!important;padding:0;width:min(160px,46vw)}
+.cb.stkb .stk{filter:drop-shadow(0 8px 14px rgba(22,60,38,.22))}
+.cb.stkb small{color:var(--mute);opacity:1}
+.cb.stkb.pop{animation:stkPop .6s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes stkPop{0%{opacity:0;transform:scale(.4) rotate(-12deg)}100%{opacity:1;transform:none}}
+.cb.emo{background:transparent!important;box-shadow:none!important;padding:0 4px}
+.cb.emo p{font-size:44px;line-height:1.1}
+.cb.emo small{color:var(--mute)}
+@media(max-width:600px){.buat{grid-template-columns:minmax(0,1fr)}.bprev{position:static;width:150px;margin:0 auto}.picker{left:6px;right:6px;bottom:72px;max-height:62%}.cinput .ic{width:42px;min-height:42px}.cinput{gap:6px}}
+
+/* ===== bank soal & tryout ===== */
+.bsstat{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+.bsmode{display:grid;gap:14px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);align-items:start}
+.bsq{max-width:860px}
+.bsopt .opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;line-height:1.45}
+.hl{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(22,33,26,.06);color:var(--ink2)}
+.opt.ok .hl{background:var(--g);color:#fff}.opt.no .hl{background:var(--alarm);color:#fff}
+.opt.pilih{border-color:var(--g);background:#fff;box-shadow:0 0 0 3px rgba(22,163,90,.14)}
+.opt.pilih .hl{background:var(--g-deep);color:#fff}
+.kbd{margin-top:10px}
+@media (hover:none){.kbd{display:none}}
+.tolay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.tonav{position:sticky;top:84px}
+.nomor{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin-top:10px;max-height:340px;overflow-y:auto}
+.nomor button{min-height:36px;padding:0;font-size:13px;background:rgba(255,255,255,.75);color:var(--ink2);border-color:var(--line2);box-shadow:none;border-radius:9px}
+.nomor button.d{background:var(--g-soft);border-color:#9fd3ae;color:var(--g-deep)}
+.nomor button.r{background:#fbf1d9;border-color:#e6cf8f;color:#7a5410}
+.nomor button.on{box-shadow:0 0 0 2px var(--ink);font-weight:800}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 3px 0 8px;vertical-align:middle}.lg i.d{background:#9fd3ae}.lg i.r{background:#e6cf8f}
+button.ragu{background:#fbf1d9;border-color:#e6cf8f;color:#7a5410}
+.tores{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;margin:8px 0 6px}
+.donut.sm{margin:0}
+.rv summary{align-items:flex-start}
+.rv summary b{font-weight:600;font-size:15px}
+.rvo{margin:4px 0;padding:6px 10px;border-radius:8px}.rvo.benar{background:#e9f6ec}.rvo.salah{background:#fdf0ee}
+@media(max-width:1100px){.bsmode{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bsmode>:first-child{grid-column:1/-1}}
+@media(max-width:860px){.tolay{grid-template-columns:minmax(0,1fr)}.tonav{position:static}.bsstat{grid-template-columns:repeat(2,minmax(0,1fr))}.bsmode{grid-template-columns:minmax(0,1fr)}.tores{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.bsopt .opt{justify-content:flex-start;text-align:left}
