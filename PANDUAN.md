@@ -1,10 +1,10 @@
 # AnesthHub — panduan pemasangan dari nol
 
 Isi zip:
-- **`untuk-github/`** berisi situs lengkap: `index.html`, `.nojekyll`, `css/`, `js/` (21 berkas, termasuk `config.js`), dan panduan ini.
+- **`untuk-github/`** berisi situs lengkap: `index.html`, `.nojekyll`, `css/`, `js/` (24 berkas, termasuk `config.js`), dan panduan ini.
 - **`untuk-supabase/supabase-setup.sql`** berisi seluruh database.
 
-`js/config.js` sudah terisi alamat dan kunci publik Supabase Anda (`gzpqhejqnqmpblwyhzsb`). Kunci *publishable* memang aman berada di repositori publik, karena data tetap dijaga aturan RLS di database.
+`js/config.js` sudah terisi alamat dan kunci publik Supabase Anda (`pzasifiyvhuglsqeydjn`). Kunci *publishable* memang aman berada di repositori publik, karena data tetap dijaga aturan RLS di database.
 
 ## 1. Buat repositori GitHub baru
 
