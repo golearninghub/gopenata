@@ -89,6 +89,8 @@
 <section data-v="askan" hidden><h1>Simulasi asuhan kepenataan anestesi</h1><div id="askanRoot"></div></section>
 <section data-v="logsim" hidden><h1>Latihan menulis logbook</h1><div id="logsimRoot"></div></section>
 
+<section data-v="ujian" hidden><h1>Latihan UTS &amp; UAS</h1><p class="lead">Simulasi ujian tengah dan akhir semester dengan lima bentuk soal seperti ujian kampus. Soal dan angka selalu berganti, dan materi baru otomatis ikut menjadi soal.</p><div id="ujRoot"></div></section>
+
 <section data-v="latihan" hidden><h1>Flashcard &amp; kuis UKOM</h1>
 <div class="chips" id="mode"><button aria-pressed="true" data-m="fc">Flashcard</button><button aria-pressed="false" data-m="kuis">Kuis</button><button aria-pressed="false" data-m="stat">Statistik</button></div>
 <div id="mFc"><div class="g2"><div><div class="glass fc" id="fc" tabindex="0" role="button" aria-label="Ketuk untuk membalik kartu"></div><div class="btns" id="fcBtns"></div></div><div class="card pad"><h3>Cara kerja</h3><p class="muted">Kartu yang ditandai <b>Hafal</b> naik kotak dan muncul makin jarang (1, 2, 4, 7, lalu 14 hari). Kartu <b>Belum</b> kembali ke kotak 1 (metode Leitner).</p><div id="boxes"></div></div></div></div>
@@ -104,6 +106,8 @@
 <div id="gMhs" hidden></div></section>
 
 <section data-v="teman" hidden><h1>Teman &amp; chat</h1><p class="lead">Tambahkan teman dengan ID 6 digit, lalu mengobrol langsung. Pesan baru muncul sebagai notifikasi.</p><div id="temanRoot"></div></section>
+
+<section data-v="lokasi" hidden><h1>Lokasi teman</h1><p class="lead">Bagikan posisi Anda kepada teman pilihan dan lihat lokasi teman yang membagikannya kepada Anda.</p><div id="lokRoot"></div></section>
 
 <section data-v="online" hidden><h1>Main bareng teman</h1><div id="onlineRoot"></div></section>
 <section data-v="peringkat" hidden><h1>Papan peringkat</h1><div id="rankRoot"></div></section>
@@ -122,6 +126,10 @@
 <div class="card pad"><h3>Pasien anak: ETT, LMA, estimasi BB</h3><div class="row"><div><label for="aU">Usia (tahun)</label><input id="aU" type="number" value="4" step="0.5" min="0" inputmode="decimal"></div><div><label for="aBB">BB aktual (kg, opsional)</label><input id="aBB" type="number" inputmode="decimal" placeholder="kosongkan untuk estimasi"></div></div><div class="res" id="aRes" style="margin-top:14px"></div><div class="kv" id="aKv"></div></div>
 <div class="card pad"><h3>BMI, berat ideal &amp; lean body weight</h3><div class="row"><div><label for="bBB">BB (kg)</label><input id="bBB" type="number" value="95" inputmode="decimal"></div><div><label for="bTB">TB (cm)</label><input id="bTB" type="number" value="165" inputmode="decimal"></div><div><label for="bJK">Jenis kelamin</label><select id="bJK"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div></div><div class="res" id="bRes" style="margin-top:14px"></div><div class="kv" id="bKv"></div><p class="src" id="bSrc"></p></div>
 </div></section>
+
+<section data-v="kesehatan" hidden><h1>Cek kesehatan</h1><p class="lead">Periksa gejala yang Anda alami untuk mengetahui seberapa cepat perlu ke tenaga kesehatan, lalu hitung IMT, tekanan darah, gula darah, dan skor tanda vital. Semua aturan merujuk ke pedoman resmi.</p><div id="kesRoot"></div></section>
+
+<section data-v="sehat" hidden><h1>Hidup sehat</h1><p class="lead">Cek berat dan tinggi ideal, hitung kebutuhan kalori untuk diet atau bulking, dapatkan menu harian, lalu nilai isi piring dari foto makanan Anda.</p><div id="sehatRoot"></div></section>
 
 <section data-v="skor" hidden><h1>Skor &amp; klasifikasi</h1><div class="g2" id="skorBox"></div><h2 style="margin-top:28px">Tabel rujukan</h2><div id="refBox"></div></section>
 
@@ -161,6 +169,10 @@
 <script src="js/misi.js"></script>
 <script src="js/konten2.js"></script>
 <script src="js/konten.js"></script>
+<script src="js/kesehatan.js"></script>
+<script src="js/sehat.js"></script>
+<script src="js/lokasi.js"></script>
+<script src="js/ujian.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pribadi.js"></script>
 <script src="js/sim.js"></script>

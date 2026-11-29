@@ -112,5 +112,6 @@ document.addEventListener('keydown',e=>{if(location.hash!=='#banksoal'||!S||S.se
  else if(S.mode==='tryout'&&e.key==='ArrowRight'){const n=$('#tNext');if(n&&S.i+1<S.qs.length)n.click()}
  else if(S.mode==='tryout'&&e.key==='ArrowLeft'){const n=$('#tPrev');if(n&&!n.disabled)n.click()}});
 
+AH.bankTetap=bankTetap;
 AH.pages.banksoal=()=>{if(!S||S.selesai||S.mode==='latihan'&&S.i>=S.qs.length)menu()};
 };

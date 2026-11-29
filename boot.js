@@ -24,11 +24,11 @@ async function mulai(){if(started)return;if(recovery){formBaru();return}started=
   KONTEN.terapkan(rows)}catch(e){console.warn(e)}
  show('app');
  try{AH_START()}catch(e){console.error(e);$('#app').insertAdjacentHTML('afterbegin',`<div class="err" style="margin:12px">Terjadi kesalahan saat memuat: ${esc(e.message)}</div>`)}
- [window.AH_PRIBADI,window.AH_SIM,window.AH_ONLINE,window.AH_ADMIN,window.AH_DASH,window.AH_GAMEMHS,window.AH_SOSIAL,window.AH_BANKSOAL].forEach(f=>{try{f&&f()}catch(e){console.error(e)}});
+ [window.AH_PRIBADI,window.AH_SIM,window.AH_ONLINE,window.AH_ADMIN,window.AH_DASH,window.AH_GAMEMHS,window.AH_SOSIAL,window.AH_BANKSOAL,window.AH_KESEHATAN,window.AH_SEHAT,window.AH_LOKASI,window.AH_UJIAN].forEach(f=>{try{f&&f()}catch(e){console.error(e)}});
  AH.go()}
 
 function galat(html){show('auth');const c=document.querySelector('.auth-card');const d=document.createElement('div');d.className='err fatal';d.innerHTML=html;c.insertBefore(d,c.firstChild)}
-const BERKAS={AH_START:'js/app.js',KONTEN:'js/konten.js',TOPIK:'js/materi.js',KUIS:'js/latihan.js',SUMBER:'js/sumber.js',MISI_DATA:'js/misi.js',AH_PRIBADI:'js/pribadi.js',AH_SIM:'js/sim.js',AH_ONLINE:'js/online.js',AH_ADMIN:'js/admin.js',AH_DASH:'js/dash.js',AH_GAMEMHS:'js/gamemhs.js',AH_SOSIAL:'js/sosial.js',STIKER:'js/stiker.js',AH_BANKSOAL:'js/banksoal.js',BANK_SOAL:'js/banksoal-data.js',AH_UI:'js/ui.js',ASKAN:'js/konten2.js',MK_MAP:'js/materi-kuliah.js'};
+const BERKAS={AH_START:'js/app.js',KONTEN:'js/konten.js',TOPIK:'js/materi.js',KUIS:'js/latihan.js',SUMBER:'js/sumber.js',MISI_DATA:'js/misi.js',AH_PRIBADI:'js/pribadi.js',AH_SIM:'js/sim.js',AH_ONLINE:'js/online.js',AH_ADMIN:'js/admin.js',AH_DASH:'js/dash.js',AH_GAMEMHS:'js/gamemhs.js',AH_SOSIAL:'js/sosial.js',STIKER:'js/stiker.js',AH_BANKSOAL:'js/banksoal.js',BANK_SOAL:'js/banksoal-data.js',AH_UI:'js/ui.js',ASKAN:'js/konten2.js',MK_MAP:'js/materi-kuliah.js',AH_KESEHATAN:'js/kesehatan.js',KES:'js/kesehatan.js',AH_SEHAT:'js/sehat.js',SEHAT:'js/sehat.js',AH_LOKASI:'js/lokasi.js',AH_UJIAN:'js/ujian.js'};
 async function init(){
  const hilang=Object.keys(BERKAS).filter(k=>!window[k]).map(k=>BERKAS[k]);
  if(!window.AH_CONFIG){galat('<b>Berkas <code>js/config.js</code> tidak ditemukan.</b><br>Unggah <code>js/config.js</code> (berisi alamat dan kunci Supabase) ke folder <code>js</code> di GitHub, lalu muat ulang.');return}
