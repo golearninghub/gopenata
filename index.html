@@ -3,13 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f5ef">
+<meta name="theme-color" content="#eef6f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1510" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/ikon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AnesthHub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>/* terapkan tema sebelum halaman tampil agar tidak berkedip */try{var t=localStorage.getItem('ah_tema')||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';var f=localStorage.getItem('ah_fs');if(f)document.documentElement.style.setProperty('--rfs',f+'px')}catch(e){}</script>
 <title>AnesthHub · Ruang Belajar Penata Anestesi</title>
 <meta name="description" content="Ruang belajar mahasiswa keperawatan anestesiologi: materi, simulasi OSCE, responsi, askan, logbook, dan misi kamar operasi 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/redesain.css">
+<link rel="stylesheet" href="css/gelap.css">
 </head>
 <body>
 <div class="pbar" id="pbar"></div>
@@ -25,8 +36,8 @@
 </div>
 <div class="auth-form"><div class="auth-card">
 <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="masuk">Masuk</button><button role="tab" aria-selected="false" data-t="daftar">Daftar</button><button role="tab" aria-selected="false" data-t="lupa">Lupa sandi</button></div>
-<form id="fMasuk" class="card pad"><h2>Masuk</h2><label for="mEmail">Email</label><input id="mEmail" type="email" autocomplete="email" required><label for="mPass">Kata sandi</label><input id="mPass" type="password" autocomplete="current-password" required><div class="btns"><button type="submit" style="flex:1">Masuk</button></div><div id="mMsg"></div></form>
-<form id="fDaftar" class="card pad" hidden><h2>Buat akun</h2><label for="dNama">Nama lengkap</label><input id="dNama" required autocomplete="name"><div class="row"><div><label for="dKampus">Kampus</label><input id="dKampus"></div><div><label for="dSem">Semester</label><input id="dSem" type="number" min="1" max="10"></div></div><label for="dEmail">Email</label><input id="dEmail" type="email" autocomplete="email" required><label for="dPass">Kata sandi (minimal 6 karakter)</label><input id="dPass" type="password" minlength="6" autocomplete="new-password" required><div class="btns"><button type="submit" style="flex:1">Daftar</button></div><div id="dMsg"></div></form>
+<form id="fMasuk" class="card pad"><h2>Masuk</h2><label for="mEmail">Email atau username</label><input id="mEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="contoh: meylia atau nama@gmail.com" required><label for="mPass">Kata sandi</label><input id="mPass" type="password" autocomplete="current-password" required><div class="btns"><button type="submit" style="flex:1">Masuk</button></div><div id="mMsg"></div></form>
+<form id="fDaftar" class="card pad" hidden><h2>Buat akun</h2><label for="dNama">Nama lengkap</label><input id="dNama" required autocomplete="name"><label for="dUser">Username (untuk masuk tanpa email)</label><input id="dUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" placeholder="contoh: meylia_uns"><p class="fieldfb" id="dUserFb">3–20 karakter: huruf kecil, angka, titik, atau garis bawah.</p><div class="row"><div><label for="dKampus">Kampus</label><input id="dKampus"></div><div><label for="dSem">Semester</label><input id="dSem" type="number" min="1" max="10"></div></div><label for="dEmail">Email</label><input id="dEmail" type="email" autocomplete="email" required><label for="dPass">Kata sandi (minimal 6 karakter)</label><input id="dPass" type="password" minlength="6" autocomplete="new-password" required><div class="btns"><button type="submit" style="flex:1">Daftar</button></div><div id="dMsg"></div></form>
 <form id="fLupa" class="card pad" hidden><h2>Atur ulang kata sandi</h2><p class="muted">Kami kirim tautan pengaturan ulang ke email Anda.</p><label for="lEmail">Email</label><input id="lEmail" type="email" required><div class="btns"><button type="submit" style="flex:1">Kirim tautan</button></div><div id="lMsg"></div></form>
 <form id="fBaru" class="card pad" hidden><h2>Kata sandi baru</h2><label for="nPass">Kata sandi baru</label><input id="nPass" type="password" minlength="6" required><div class="btns"><button type="submit" style="flex:1">Simpan</button></div><div id="nMsg"></div></form>
 </div></div>
@@ -41,32 +52,35 @@
 <button class="logout" id="btnKeluar">Keluar</button>
 </aside>
 <div class="scrim" id="scrim"></div>
+<nav class="tabbar" id="tabbar" aria-label="Menu utama"></nav>
+<div class="sheet" id="sheet" hidden><div class="sheet-bg" data-tutup></div><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="sheet-grip" aria-hidden="true"></div><div class="sheet-h"><h3 id="sheetT">Menu</h3><button class="ibtn" data-tutup aria-label="Tutup">✕</button></div><div id="sheetG"></div></div></div>
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rdJudul"><header class="rd-top"><div class="rd-bar"><button class="ibtn" id="rdTutup" aria-label="Tutup mode baca"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="rd-t" id="rdT"></span><button class="ibtn" id="rdAa" aria-label="Ukuran teks bacaan">Aa</button></div><div class="rd-prog"><i id="rdProg"></i></div></header><article class="rd-art" id="rdArt"></article><div class="rd-aksi"><a class="btn ghost" href="#banksoal" id="rdSoal">Latihan soal</a><button id="rdSelesai">Tandai selesai</button></div></div>
 <div class="main">
 <div class="topbar"><button class="menu" id="menuBtn" aria-label="Buka menu">Menu</button>
-<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="gsearch" placeholder="Cari materi, obat, alat, soal… (misalnya sugammadex)" aria-label="Pencarian" autocomplete="off"><div class="sres" id="sres" hidden></div></div></div>
+<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="gsearch" placeholder="Cari materi, obat, alat, soal… (misalnya sugammadex)" aria-label="Pencarian" autocomplete="off"><kbd class="kbd">Ctrl K</kbd><div class="sres" id="sres" hidden></div></div><div class="tbtn"><button class="ibtn" id="btnAa" aria-label="Ukuran teks bacaan" title="Ukuran teks bacaan">Aa</button><button class="ibtn" id="btnTema" aria-label="Ganti tema terang atau gelap" title="Tema terang atau gelap"></button></div></div>
 <main class="content">
 
 <section data-v="beranda">
 <div id="annBox"></div>
-<div class="hero">
-<div class="hero-l">
-<div><p class="eyebrow" id="greetSub"></p><h1 id="greet">Selamat datang</h1><p class="lead" id="today"></p></div>
-<div class="love" id="love"></div>
-<div class="card pad" id="lanjut"></div>
-<div class="vit">
-<div class="card vt"><span>Streak</span><b class="c1" id="vHR">0</b><small>hari beruntun</small></div>
-<div class="card vt"><span>Materi</span><b class="c2" id="vSP">0</b><small>persen selesai</small></div>
-<div class="card vt"><span>Menuju UKOM</span><b class="c3" id="vCO">–</b><small>hari lagi</small></div>
-<div class="card vt"><span>Belajar minggu ini</span><b class="c4" id="vRR">0</b><small>menit (diary)</small></div>
+<div class="bhead">
+<div><p class="eyebrow" id="today"></p><h1 id="greet">Selamat datang</h1><p class="bsub" id="greetSub"></p></div>
+<div class="streak" id="streakChip"></div>
 </div>
+<p class="love" id="love"></p>
+<div class="brow">
+<div class="bhero" id="lanjut"></div>
+<div class="card pad bcount"><div class="bch"><h3>Hitung mundur</h3><a class="small" href="#profil">Atur tanggal</a></div><div id="countdown"></div></div>
 </div>
-<div class="glass stage" id="heroStage"><div class="cap"><div><b id="heroName">Laringoskop Macintosh</b><br><span>Geser untuk memutar</span></div><a class="btn ghost" href="#lab">Buka lab alat</a></div></div>
+<div class="bgrid">
+<div class="card pad"><div class="bch"><h3>Target hari ini</h3><span class="small" id="targetN"></span></div><div id="target" class="target"></div></div>
+<div class="card pad"><div class="bch"><h3>Pesan teman</h3><a class="small" href="#teman">Buka chat</a></div><div id="pesanBox"></div></div>
+<div class="card pad"><h3>Akses cepat</h3><div class="quick" id="quick"></div></div>
 </div>
-<section class="dash" id="dash" aria-label="Analitik belajar"></section>
-<div class="cta"><div><h2 style="margin:0 0 4px">Simulasi seperti aslinya</h2><p>Misi kamar operasi 3D, ujian OSCE dengan timer dan bel, responsi dengan penguji virtual, serta latihan askan dan logbook.</p></div><a class="btn" href="#misi">Mulai misi</a></div>
-<h2 style="margin-top:32px">Progres per tahap</h2>
+<div class="card pad bweek"><h3>Ringkasan</h3><div><b id="vHR">0</b><span>hari streak</span></div><div><b id="vSP">0</b><span>% materi selesai</span></div><div><b id="vRR">0</b><span>menit belajar minggu ini</span></div><div><b id="vQ">0</b><span>soal hari ini</span></div></div>
+<section style="margin-top:34px" class="dash" id="dash" aria-label="Analitik belajar"></section>
+<h2 class="bsec">Progres per tahap</h2>
 <div class="fase" id="faseProg"></div>
-<h2 style="margin-top:24px">Semua ruang belajar</h2>
+<h2 class="bsec">Semua ruang belajar</h2>
 <div class="grid" id="tiles"></div>
 </section>
 
@@ -109,6 +123,8 @@
 
 <section data-v="lokasi" hidden><h1>Lokasi teman</h1><p class="lead">Bagikan posisi Anda kepada teman pilihan dan lihat lokasi teman yang membagikannya kepada Anda.</p><div id="lokRoot"></div></section>
 
+<section data-v="ceklis" hidden><h1>Praktik checklist bergambar</h1><p class="lead">Latihan praktik pre anestesi, STATICS, dan mesin anestesi sesuai format penilaian kampus. Setiap langkah ada gambarnya: tonton peragaannya, tebak langkah dari gambar, urutkan, lalu berlatih dinilai teman seperti ujian praktik sungguhan.</p><div id="ckRoot"></div></section>
+
 <section data-v="online" hidden><h1>Main bareng teman</h1><div id="onlineRoot"></div></section>
 <section data-v="peringkat" hidden><h1>Papan peringkat</h1><div id="rankRoot"></div></section>
 
@@ -138,7 +154,7 @@
 <section data-v="masukan" hidden><h1>Masukan untuk AnesthHub</h1><div id="masukanRoot"></div></section>
 
 <section data-v="profil" hidden><h1>Profil</h1><div class="g2">
-<form class="card pad" id="pfForm"><h3>Data diri</h3><label for="pfNama">Nama lengkap</label><input id="pfNama" required><div class="row"><div><label for="pfKampus">Kampus</label><input id="pfKampus"></div><div><label for="pfSem">Semester</label><input id="pfSem" type="number" min="1" max="10"></div></div><label for="ukom">Tanggal UKOM</label><input type="date" id="ukom"><label for="pfPesan">Pesan penyemangat pribadi (satu per baris, opsional)</label><textarea id="pfPesan"></textarea><div class="btns"><button type="submit">Simpan profil</button></div><p class="small" id="pfMsg"></p></form>
+<form class="card pad" id="pfForm"><h3>Data diri</h3><label for="pfNama">Nama lengkap</label><input id="pfNama" required><label for="pfUser">Username (untuk masuk)</label><input id="pfUser" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" placeholder="contoh: meylia_uns"><p class="fieldfb" id="pfUserFb"></p><div class="row"><div><label for="pfKampus">Kampus</label><input id="pfKampus"></div><div><label for="pfSem">Semester</label><input id="pfSem" type="number" min="1" max="10"></div></div><div class="row"><div><label for="tglUts">Tanggal UTS</label><input type="date" id="tglUts"></div><div><label for="tglUas">Tanggal UAS</label><input type="date" id="tglUas"></div></div><label for="ukom">Tanggal UKOM</label><input type="date" id="ukom"><label for="pfPesan">Pesan penyemangat pribadi (satu per baris, opsional)</label><textarea id="pfPesan"></textarea><div class="btns"><button type="submit">Simpan profil</button></div><p class="small" id="pfMsg"></p></form>
 <form class="card pad" id="pwForm"><h3>Ganti kata sandi</h3><label for="pw1">Kata sandi baru</label><input id="pw1" type="password" minlength="6" required><div class="btns"><button type="submit">Ganti kata sandi</button></div><p class="small" id="pwMsg"></p><p class="small">Email akun: <b id="pfEmail"></b></p><p class="small">ID teman (6 digit): <b id="pfKode" class="kodeid"></b> · bagikan ke teman agar bisa saling chat.</p></form>
 </div></section>
 
@@ -173,6 +189,9 @@
 <script src="js/sehat.js"></script>
 <script src="js/lokasi.js"></script>
 <script src="js/ujian.js"></script>
+<script src="js/ceklis-data.js"></script>
+<script src="js/ceklis-gambar.js"></script>
+<script src="js/ceklis.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pribadi.js"></script>
 <script src="js/sim.js"></script>
