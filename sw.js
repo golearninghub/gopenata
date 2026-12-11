@@ -3,7 +3,7 @@
      dan pakai salinan itu hanya saat offline.
    - Pustaka dari CDN dan font: pakai salinan bila ada (jarang berubah).
    - Data Supabase (login, materi, chat, lokasi) TIDAK pernah disimpan di sini. */
-const VERSI='anesthhub-2026-12-11c';
+const VERSI='anesthhub-20261211d';
 const INTI=[
  './',
  'index.html',
@@ -50,6 +50,6 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSI).then(c=>Promi
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSI).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const CDN=/^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
- if(u.origin===location.origin){e.respondWith(fetch(r).then(res=>{if(res&&res.ok&&res.type==='basic'){const k=res.clone();caches.open(VERSI).then(c=>c.put(r,k))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))));return}
+ if(u.origin===location.origin){e.respondWith((r.mode==='navigate'?fetch(r):fetch(r.url,{cache:'no-cache',credentials:'same-origin'})).then(res=>{if(res&&res.ok&&res.type==='basic'){const k=res.clone();caches.open(VERSI).then(c=>c.put(r,k))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))));return}
  if(CDN.test(r.url)){e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque')){const k=res.clone();caches.open(VERSI).then(c=>c.put(r,k))}return res})))}
 });
