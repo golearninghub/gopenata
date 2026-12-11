@@ -1,0 +1,22 @@
+{
+  "name": "AnesthHub · Ruang Belajar Penata Anestesi",
+  "short_name": "AnesthHub",
+  "description": "Materi, latihan UTS/UAS, simulasi, dan teman belajar untuk mahasiswa keperawatan anestesiologi.",
+  "lang": "id",
+  "start_url": "./#beranda",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef6f1",
+  "theme_color": "#16a35a",
+  "icons": [
+    {"src": "icons/ikon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/ikon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Latihan UTS & UAS", "url": "./#ujian", "icons": [{"src": "icons/ikon-192.png", "sizes": "192x192"}]},
+    {"name": "Bank soal", "url": "./#banksoal", "icons": [{"src": "icons/ikon-192.png", "sizes": "192x192"}]},
+    {"name": "Teman & chat", "url": "./#teman", "icons": [{"src": "icons/ikon-192.png", "sizes": "192x192"}]}
+  ]
+}
