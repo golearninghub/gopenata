@@ -28,7 +28,7 @@ function soalHitung(){const g=pick(GEN)();return {id:'h'+Date.now().toString(36)
 
 /* ---------- penyimpanan progres (per pengguna, lewat DB.get/set) ---------- */
 const stat=()=>DB.get('bs_stat',{}),salah=()=>DB.get('bs_salah',[]),riwayat=()=>DB.get('bs_riwayat',[]);
-function catat(q,ok){const s=Object.assign({},stat());const x=s[q.t]||{b:0,n:0};x.n++;if(ok)x.b++;s[q.t]=x;DB.set('bs_stat',s);
+function catat(q,ok){if(AH.tambahSoal)AH.tambahSoal(1);const s=Object.assign({},stat());const x=s[q.t]||{b:0,n:0};x.n++;if(ok)x.b++;s[q.t]=x;DB.set('bs_stat',s);
  if(!q.gen){let w=salah().slice();if(ok)w=w.filter(i=>i!==q.id);else if(!w.includes(q.id))w.unshift(q.id);DB.set('bs_salah',w.slice(0,300))}}
 const acakOpsi=q=>{const ord=shuffle(q.o.map((_,i)=>i));return Object.assign({},q,{ord})};
 
@@ -112,5 +112,6 @@ document.addEventListener('keydown',e=>{if(location.hash!=='#banksoal'||!S||S.se
  else if(S.mode==='tryout'&&e.key==='ArrowRight'){const n=$('#tNext');if(n&&S.i+1<S.qs.length)n.click()}
  else if(S.mode==='tryout'&&e.key==='ArrowLeft'){const n=$('#tPrev');if(n&&!n.disabled)n.click()}});
 
+AH.bankTetap=bankTetap;
 AH.pages.banksoal=()=>{if(!S||S.selesai||S.mode==='latihan'&&S.i>=S.qs.length)menu()};
 };

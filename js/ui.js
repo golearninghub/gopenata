@@ -22,7 +22,8 @@ function run(el){
  const from=parseFloat(el.dataset.cuv||'0');const to=p.v;if(from===to){el.dataset.cu=txt;return}
  const dur=Math.min(1400,500+Math.abs(to-from)*6),t0=performance.now();
  el.dataset.cu=txt;el.dataset.cuv=String(to);
- const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);const cur=from+(to-from)*e;
+ const step=t=>{if(el.textContent!==el.dataset.cu){busy.delete(el);return} // teks diganti dari luar: hentikan animasi lama
+  const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);const cur=from+(to-from)*e;
   const out=k<1?fmt(p.dec?cur:Math.round(cur),p):txt;el.dataset.cu=out;el.textContent=out;
   if(k<1)busy.set(el,requestAnimationFrame(step));else{busy.delete(el);el.dataset.cu=txt}};
  busy.set(el,requestAnimationFrame(step));

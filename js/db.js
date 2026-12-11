@@ -19,7 +19,14 @@ window.DB=(function(){
   async init(){if(!sb)return null;const {data}=await sb.auth.getSession();user=data.session?data.session.user:null;if(user)await loadProfile();return user},
   onAuth(fn){if(sb)sb.auth.onAuthStateChange((ev,s)=>{user=s?s.user:null;fn(ev,user)})},
   async daftar(email,pass,meta){const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:meta,emailRedirectTo:location.origin+location.pathname}});if(error)throw new Error(err(error));user=data.session?data.user:null;if(user)await loadProfile();return {perluKonfirmasi:!data.session}},
-  async masuk(email,pass){const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw new Error(err(error));user=data.user;await loadProfile();return user},
+  async masuk(id,pass){id=String(id||'').trim();let email=id;
+   if(!id.includes('@')){ // masuk dengan username: server menukar username + sandi menjadi email
+    const {data,error}=await sb.rpc('email_username',{p_username:id.toLowerCase(),p_sandi:pass});
+    if(error){const m=error.message||'';if(/TERLALU_BANYAK/.test(m))throw new Error('Terlalu banyak percobaan gagal untuk username ini. Coba lagi 15 menit lagi.');if(/email_username|function|schema cache|404/i.test(m)||error.code==='PGRST202')throw new Error('Masuk dengan username belum aktif. Admin perlu menjalankan fitur-username.sql. Sementara masuk dengan email.');throw new Error(err(error))}
+    if(!data)throw new Error('Username atau kata sandi salah.');email=data}
+   const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw new Error(/Invalid login/i.test(error.message||'')&&!id.includes('@')?'Username atau kata sandi salah.':err(error));user=data.user;await loadProfile();return user},
+  async usernameTersedia(u){const {data,error}=await sb.rpc('username_tersedia',{p_username:u});if(error)return null;return !!data},
+  async simpanUsername(u){const {data,error}=await sb.from('profiles').update({username:u||null}).eq('id',user.id).select().single();if(error){if(error.code==='23505'||/duplicate|unik/i.test(error.message||''))throw new Error('Username sudah dipakai orang lain.');if(/username/i.test(error.message||'')&&/column|schema/i.test(error.message||''))throw new Error('Fitur username belum aktif. Admin perlu menjalankan fitur-username.sql.');if(error.code==='23514')throw new Error('Format username tidak valid.');throw new Error(err(error))}profile=data;return data},
   async lupa(email){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw new Error(err(error))},
   async gantiSandi(p){const {error}=await sb.auth.updateUser({password:p});if(error)throw new Error(err(error))},
   async keluar(){await sb.auth.signOut();user=null;profile=null},

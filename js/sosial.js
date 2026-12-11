@@ -22,7 +22,7 @@ async function muat(){
  badge()}
 const relasi=id=>teman.find(x=>x.peminta===id||x.penerima===id);
 const daftarTeman=()=>teman.filter(x=>x.status==='diterima').map(x=>x.peminta===me?x.penerima:x.peminta).sort((a,b)=>((last[b]||{}).created_at||'').localeCompare((last[a]||{}).created_at||''));
-function badge(){const n=Object.values(unread).reduce((a,b)=>a+b,0)+teman.filter(x=>x.status==='menunggu'&&x.penerima===me).length;const a=document.querySelector('#nav a[href="#teman"]');if(a){let s=a.querySelector('.nbadge');if(!s){s=document.createElement('span');s.className='nbadge';a.appendChild(s)}s.textContent=n>99?'99+':n;s.hidden=!n;if(n)s.classList.remove('bump'),void s.offsetWidth,s.classList.add('bump')}document.title=(n?`(${n}) `:'')+'AnesthHub · Ruang Belajar Penata Anestesi'}
+function badge(){const n=Object.values(unread).reduce((a,b)=>a+b,0)+teman.filter(x=>x.status==='menunggu'&&x.penerima===me).length;const a=document.querySelector('#nav a[href="#teman"]');if(a){let s=a.querySelector('.nbadge');if(!s){s=document.createElement('span');s.className='nbadge';a.appendChild(s)}s.textContent=n>99?'99+':n;s.hidden=!n;if(n)s.classList.remove('bump'),void s.offsetWidth,s.classList.add('bump')}document.querySelectorAll('[data-gbadge=teman]').forEach(el=>{el.textContent=n>99?'99+':n;el.hidden=!n});document.title=(n?`(${n}) `:'')+'AnesthHub · Ruang Belajar Penata Anestesi'}
 
 /* ---------- tampilan ---------- */
 function render(){
