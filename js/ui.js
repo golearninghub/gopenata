@@ -2,7 +2,7 @@
 (function(){
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Angka yang dianimasikan: statistik beranda, hasil skor, nilai rekap, batang progres, papan skor, panel admin.
-const SEL='.kv2 b,.dc b,.ringi b,.vb b,.vt b,.res,.kv b,.bar b,.stat b,.mbig,.rank b,td.n,#mkProg .small,.fase .small,.who span';
+const SEL='.kv2 b,.dc b,.ringi b,.vb b,.vt b,.res:not(.osres),.kv b,.bar b,.stat b,.mbig,.rank b,td.n,#mkProg .small,.fase .small,.who span';
 const SKIP=el=>el.closest('.bigtimer,input,textarea,.misiwrap .mvit,#oT,#rT,#dT,#poT,#ckT');
 const NUM=/-?\d[\d.]*(?:,\d+)?/;
 function parse(s){ // format Indonesia: 1.234,5

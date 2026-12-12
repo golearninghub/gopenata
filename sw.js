@@ -3,7 +3,7 @@
      dan pakai salinan itu hanya saat offline.
    - Pustaka dari CDN dan font: pakai salinan bila ada (jarang berubah).
    - Data Supabase (login, materi, chat, lokasi) TIDAK pernah disimpan di sini. */
-const VERSI='anesthhub-20261211d';
+const VERSI='anesthhub-20261212a';
 const INTI=[
  './',
  'index.html',
@@ -31,7 +31,11 @@ const INTI=[
  'js/ujian.js',
  'js/ceklis-data.js',
  'js/ceklis-gambar.js',
+ 'js/osce-kampus.js',
+ 'js/osce-bahan.js',
  'js/ceklis.js',
+ 'js/aktivitas.js',
+ 'js/kehadiran.js',
  'js/app.js',
  'js/pribadi.js',
  'js/sim.js',

@@ -20,11 +20,11 @@ const dayIdx=Math.floor(new Date(TODAY+'T00:00:00').getTime()/864e5);
 let fcState=S.get('fc',{}),quizStat=S.get('qs',{}),days=S.get('days',[]),respState=S.get('resp',{}),osceState=S.get('osce',{});
 let doneMap=S.get('done',{}),misiBest=S.get('misi',{});const prof=()=>Object.assign({},DB.profile||{},{pesan:S.get('pesan','')});
 let qToday=S.get('qtoday',{d:TODAY,n:0});if(qToday.d!==TODAY)qToday={d:TODAY,n:0};
-const markStudy=()=>{if(!days.includes(TODAY)){days.push(TODAY);S.set('days',days)}};
+const markStudy=(j)=>{if(!days.includes(TODAY)){days.push(TODAY);S.set('days',days)}if(window.AKT)AKT.tandai(typeof j==='string'?j:'belajar')};
 const streak=()=>{const set=new Set(days);let d=set.has(TODAY)?TODAY:addDays(TODAY,-1),n=0;while(set.has(d)){n++;d=addDays(d,-1)}return n};
 const INT=[0,1,2,4,7,14];
 const dueCards=()=>KARTU.map((c,i)=>i).filter(i=>{const s=fcState[i];return !s||s.due<=TODAY});
-const countQ=()=>{qToday.n++;S.set('qtoday',qToday);markStudy();renderHome()};
+const countQ=()=>{qToday.n++;S.set('qtoday',qToday);if(window.AKT)AKT.soal(1,'kuis');markStudy();renderHome()};
 const donePct=()=>Math.round(TOPIK.filter(t=>doneMap[t.id]).length/TOPIK.length*100);
 
 /* ---------- NAVIGASI ---------- */
@@ -32,8 +32,8 @@ const ICON={ujian:'<path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5M8 13l2 2 4-4M
 const svg=k=>`<svg viewBox="0 0 24 24">${ICON[k]||''}</svg>`;
 const GRUP=[
  {id:'beranda',n:'Beranda',ic:'home'},
- {id:'belajar',n:'Belajar',ic:'buku',sub:[['Materi',[['materi','Materi umum','buku'],['kuliah','Materi mahasiswa','diary'],['data','Data & nilai normal','tabel'],['krisis','Protokol krisis','alarm']]],['Simulasi',[['misi','Misi kamar operasi','misi'],['osce','Simulasi OSCE','tilik'],['responsi','Simulasi responsi','bicara'],['askan','Simulasi askan','clip'],['logsim','Latihan logbook','pena'],['lab','Lab alat 3D','kubus']]],['Alat klinis',[['obat','Obat & dosis','obat'],['hitung','Kalkulator','hitung'],['skor','Skor','skor']]]]},
- {id:'latihan',n:'Latihan',ic:'ujian',sub:[['',[['ujian','Latihan UTS & UAS','ujian'],['ceklis','Praktik checklist bergambar','tilik'],['banksoal','Bank soal & tryout','clip'],['latihan','Flashcard & kuis','kartu'],['game','Game','game'],['online','Main bareng','users'],['peringkat','Peringkat','trofi']]]]},
+ {id:'belajar',n:'Belajar',ic:'buku',sub:[['Materi',[['materi','Materi umum','buku'],['kuliah','Materi mahasiswa','diary'],['data','Data & nilai normal','tabel'],['krisis','Protokol krisis','alarm']]],['Simulasi',[['misi','Misi kamar operasi','misi'],['responsi','Simulasi responsi','bicara'],['askan','Simulasi askan','clip'],['logsim','Latihan logbook','pena'],['lab','Lab alat 3D','kubus']]],['Alat klinis',[['obat','Obat & dosis','obat'],['hitung','Kalkulator','hitung'],['skor','Skor','skor']]]]},
+ {id:'latihan',n:'Latihan',ic:'ujian',sub:[['',[['ujian','Latihan UTS & UAS','ujian'],['ceklis','Praktik checklist bergambar','tilik'],['osce','Simulasi OSCE','clip'],['banksoal','Bank soal & tryout','clip'],['latihan','Flashcard & kuis','kartu'],['game','Game','game'],['online','Main bareng','users'],['peringkat','Peringkat','trofi']]]]},
  {id:'teman',n:'Teman',ic:'pesan',sub:[['',[['teman','Teman & chat','pesan'],['lokasi','Lokasi teman','pin']]]]},
  {id:'saya',n:'Saya',ic:'user',sub:[['Kesehatan',[['kesehatan','Cek kesehatan','jantung'],['sehat','Hidup sehat','apel']]],['Catatan',[['diary','Diary & progres','diary'],['logbook','Logbook saya','log']]],['Akun',[['profil','Profil','user'],['masukan','Masukan','pesan'],['sumber','Sumber','link']].concat(DB.isAdmin?[['admin','Panel admin','gear']]:[])]]}
 ];
@@ -97,12 +97,13 @@ $('#side').insertAdjacentHTML('beforeend','<button class="ghost sideinstall" dat
 function renderWho(){const p=donePct(),P=prof();$('#who').innerHTML=`<b>${esc(P.nama||'Pengguna')}</b>${esc([P.kampus,P.semester?'Semester '+P.semester:''].filter(Boolean).join(' · ')||'Lengkapi profil')}${DB.isAdmin?'<br><span class="role">Admin</span>':''}<div class="prog"><i style="width:${p}%"></i></div><span>Materi ${p}% selesai</span>`}
 
 /* ---------- BERANDA ---------- */
-const TILES=[['materi','buku','Materi lengkap',TOPIK.length+' topik dengan kasus, jebakan ujian, kendala, dan solusi.'],['misi','misi','Misi kamar operasi',MISI_DATA.length+' misi di kamar operasi 3D.'],['osce','tilik','Simulasi OSCE',OSCE.length+' stasiun dengan timer, bel, dan penguji.'],['responsi','bicara','Simulasi responsi','Penguji virtual dengan suara.'],['askan','clip','Simulasi askan',ASKAN.length+' kasus asuhan kepenataan.'],['logsim','pena','Latihan logbook',LOGSIM.length+' kasus latihan menulis.'],['lab','kubus','Lab alat 3D',ALAT.length+' alat dengan label bagian.'],['online','users','Main bareng','Duel kuis, balapan misi, OSCE berpasangan.'],['diary','diary','Diary & progres','Catatan harian dan grafik belajar.'],['latihan','kartu','Flashcard & kuis',KARTU.length+' kartu, '+KUIS.length+' soal.'],['obat','obat','Obat & dosis',OBAT.length+' obat dengan kalkulator per kg.'],['krisis','alarm','Protokol krisis',KRISIS.length+' kegawatan kamar operasi.'],['kesehatan','jantung','Cek kesehatan',(window.KES?KES.K.length:0)+' keluhan, tanda bahaya, dan kalkulator IMT, tekanan darah, gula darah.'],['ujian','ujian','Latihan UTS & UAS','Paket ujian 5 bentuk soal yang selalu berganti.'],['sehat','apel','Hidup sehat','Berat ideal, program diet atau bulking, menu, dan cek piring dari foto.']];
+const TILES=[['materi','buku','Materi lengkap',TOPIK.length+' topik dengan kasus, jebakan ujian, kendala, dan solusi.'],['misi','misi','Misi kamar operasi',MISI_DATA.length+' misi di kamar operasi 3D.'],['osce','tilik','Simulasi OSCE',(OSCE.length+(window.OSCE_KAMPUS||[]).length)+' stasiun, termasuk stasiun kampus, dengan timer, bel, dan penguji.'],['responsi','bicara','Simulasi responsi','Penguji virtual dengan suara.'],['askan','clip','Simulasi askan',ASKAN.length+' kasus asuhan kepenataan.'],['logsim','pena','Latihan logbook',LOGSIM.length+' kasus latihan menulis.'],['lab','kubus','Lab alat 3D',ALAT.length+' alat dengan label bagian.'],['online','users','Main bareng','Duel kuis, balapan misi, OSCE berpasangan.'],['diary','diary','Diary & progres','Catatan harian dan grafik belajar.'],['latihan','kartu','Flashcard & kuis',KARTU.length+' kartu, '+KUIS.length+' soal.'],['obat','obat','Obat & dosis',OBAT.length+' obat dengan kalkulator per kg.'],['krisis','alarm','Protokol krisis',KRISIS.length+' kegawatan kamar operasi.'],['kesehatan','jantung','Cek kesehatan',(window.KES?KES.K.length:0)+' keluhan, tanda bahaya, dan kalkulator IMT, tekanan darah, gula darah.'],['ujian','ujian','Latihan UTS & UAS','Paket ujian 5 bentuk soal yang selalu berganti.'],['sehat','apel','Hidup sehat','Berat ideal, program diet atau bulking, menu, dan cek piring dari foto.']];
 $('#tiles').innerHTML=TILES.map(([h,ic,n,d])=>`<a class="card pad tile" href="#${h}"><span class="ic">${svg(ic)}</span><h3 style="margin:4px 0 0">${n}</h3><span class="muted">${esc(d)}</span></a>`).join('');
 const hariKe=tgl=>tgl?Math.round((new Date(tgl+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5):null;
 const hariIni=ts=>{const d=new Date(ts);return d.toLocaleDateString('sv-SE')===TODAY};
 const IC_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function renderHome(){const hr=new Date().getHours(),P=prof();const sal=hr<11?'Selamat pagi':hr<15?'Selamat siang':hr<18?'Selamat sore':'Selamat malam';
+let akMulai=false,akT=null;
+function renderHome(){if(window.AKT){if(!akMulai){akMulai=true;setTimeout(()=>AKT.mulai(),300)}else{clearTimeout(akT);akT=setTimeout(()=>{AKT.render();AKT.notif()},900)}}const hr=new Date().getHours(),P=prof();const sal=hr<11?'Selamat pagi':hr<15?'Selamat siang':hr<18?'Selamat sore':'Selamat malam';
  $('#greet').innerHTML=esc(sal)+(P.nama?', <em>'+esc(P.nama.split(' ')[0])+'</em>':'');$('#greetSub').textContent=[P.kampus,P.semester?'Semester '+P.semester:''].filter(Boolean).join(' · ')||'Calon penata anestesi';$('#annBox').innerHTML=(window.PENGUMUMAN||[]).slice(0,2).map(a=>`<div class="ann"><div><b>${esc(a.judul)}</b><br>${esc(a.isi||'')}</div></div>`).join('');
  $('#today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const own=(P.pesan||'').split('\n').map(x=>x.trim()).filter(Boolean);const pool=own.length?own:PESAN;$('#love').textContent=pool[dayIdx%pool.length];
@@ -133,7 +134,7 @@ async function pesanBeranda(){const box=$('#pesanBox');if(!box||!DB.ok||!DB.user
   const per={};(data||[]).forEach(r=>{(per[r.dari]=per[r.dari]||[]).push(r)});const ids=Object.keys(per).slice(0,3),nm=await DB.nama(ids);
   box.dataset.isi=1;box.innerHTML=ids.length?ids.map(id=>{const r=per[id][0],isi=/^\[\[stk/.test(r.isi)?'Mengirim stiker':r.isi;return `<a class="pmi" href="#teman"><span class="av">${esc((nm[id]||'T').slice(0,1).toUpperCase())}</span><div><b>${esc(nm[id]||'Teman')}</b><span>${esc(isi)}</span></div><span class="pmn">${per[id].length}</span></a>`}).join(''):'<p class="muted" style="margin:4px 0 0">Tidak ada pesan baru.</p>'}
  catch(e){box.innerHTML='<p class="muted" style="margin:4px 0 0">Pesan belum bisa dimuat.</p>'}}
-AH.tambahSoal=n=>{qToday.n+=n||1;S.set('qtoday',qToday);markStudy()};
+AH.tambahSoal=n=>{qToday.n+=n||1;S.set('qtoday',qToday);if(window.AKT&&n)AKT.soal(n,'soal');markStudy()};
 const no3d=el=>{if(!el.querySelector('.no3d'))el.insertAdjacentHTML('beforeend','<div class="no3d">Tampilan 3D tidak dapat dimuat di perangkat atau browser ini. Coba browser Chrome terbaru dengan akselerasi grafis aktif.</div>')};
 let heroM=null,labM=null;
 if(!$('#heroStage')){}else if(Lab3D.ok){try{heroM=Lab3D.mount($('#heroStage'),'laringoskop',{labels:false})}catch(e){heroM=null;no3d($('#heroStage'))}if(heroM){let hi=0;setInterval(()=>{if(!$('#heroStage').offsetParent)return;hi=(hi+1)%ALAT.length;heroM.set(ALAT[hi].id);$('#heroName').textContent=ALAT[hi].n},7000)}}else no3d($('#heroStage'));
@@ -353,7 +354,7 @@ ALAT.forEach(a=>IDX.push({k:'Alat 3D',t:a.n,d:a.f,x:(a.n+' '+a.f+' '+a.u).toLowe
 KRISIS.forEach(k=>IDX.push({k:'Krisis',t:k.n,d:k.s,x:(k.n+' '+k.s+' '+k.l.join(' ')).toLowerCase(),go:()=>{location.hash='#krisis'}}));
 RESPONSI.forEach(r=>IDX.push({k:'Responsi',t:r.q,d:r.a,x:(r.q+' '+r.a).toLowerCase(),go:()=>{location.hash='#responsi'}}));
 (window.CEKLIS||[]).forEach(c=>IDX.push({k:'Checklist',t:c.n,d:c.ringkas,x:(c.n+' '+c.sub+' '+c.fase.flatMap(f=>f.it.map(i=>i.t)).join(' ')).toLowerCase(),go:()=>{location.hash='#ceklis'}}));
-OSCE.forEach((o,i)=>IDX.push({k:'OSCE',t:o.n,d:o.sk,x:(o.n+' '+o.sk+' '+o.it.join(' ')).toLowerCase(),go:()=>{location.hash='#osce'}}));
+OSCE.concat(window.OSCE_KAMPUS||[]).forEach((o,i)=>IDX.push({k:'OSCE',t:o.n,d:o.sk,x:(o.n+' '+o.sk+' '+o.it.join(' ')).toLowerCase(),go:()=>{location.hash='#osce'}}));
 ASKAN.forEach(a=>IDX.push({k:'Askan',t:a.j,d:a.kasus,x:(a.j+' '+a.kasus).toLowerCase(),go:()=>{location.hash='#askan'}}));MISI_DATA.forEach(m=>IDX.push({k:'Misi',t:m.n,d:m.sub||'',x:(m.n+' '+(m.sub||'')+' '+m.steps.map(s=>s.t).join(' ')).toLowerCase(),go:()=>{location.hash='#misi'}}));
 DATA_NORMAL.forEach(d=>IDX.push({k:'Data',t:d.n,d:d.r.map(r=>r[0]).join(', '),x:(d.n+' '+d.r.flat().join(' ')).toLowerCase(),go:()=>{location.hash='#data'}}));
 let sHits=[];

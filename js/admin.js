@@ -9,7 +9,7 @@ const r=$('#adminRoot');let tab='ringkas',rows=[],jenis='materi',sel=null,cari='
 const flash=(el,t,ok)=>{el.innerHTML=`<div class="${ok?'okmsg':'err'}">${esc(t)}</div>`};
 async function muat(){rows=await DB.konten()}
 async function terapkanUlang(){await muat();KONTEN.terapkan(rows)}
-function shell(){r.innerHTML=`<div class="atabs">${[['ringkas','Ringkasan'],['konten','Konten'],['foto','Foto alat'],['umum','Pengumuman'],['user','Pengguna'],['masukan','Masukan'],['impor','Impor & cadangan']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${tab===k}">${n}</button>`).join('')}</div><div id="aBody"></div>`;r.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});({ringkas,konten,foto,umum,user,masukan,impor})[tab]()}
+function shell(){r.innerHTML=`<div class="atabs">${[['ringkas','Ringkasan'],['aktivitas','Aktivitas anggota'],['pesan','Kirim pengingat'],['skor','Skor game'],['konten','Konten'],['foto','Foto alat'],['umum','Pengumuman'],['user','Pengguna'],['masukan','Masukan'],['impor','Impor & cadangan']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${tab===k}">${n}</button>`).join('')}</div><div id="aBody"></div>`;r.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});({ringkas,aktivitas,pesan,skor,konten,foto,umum,user,masukan,impor})[tab]()}
 const body=()=>$('#aBody');
 
 async function ringkas(){body().innerHTML='<p class="muted">Memuat…</p>';const t=['profiles','konten','diary','logbook','simulasi','skor_game','masukan'];const n=await Promise.all(t.map(x=>DB.hitung(x).catch(()=>0)));const lbl=['Pengguna','Butir konten','Catatan diary','Kasus logbook','Sesi simulasi','Skor game','Masukan'];
@@ -62,6 +62,83 @@ function impor(){body().innerHTML=`<div class="g2"><div class="card pad"><h3>Cad
  $('#iDl').onclick=async()=>{await muat();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,1)],{type:'application/json'}));a.download='anesthhub-konten-'+AH.TODAY+'.json';a.click()};
  $('#iUp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw new Error('Format berkas tidak dikenali.');flash($('#iMsg'),'Memulihkan '+d.length+' butir…',true);await DB.simpanKontenBanyak(d.map(x=>({id:x.id,jenis:x.jenis,judul:x.judul,data:x.data,urutan:x.urutan||0,aktif:x.aktif!==false})));await terapkanUlang();flash($('#iMsg'),'Pemulihan selesai.',true)}catch(er){flash($('#iMsg'),er.message)}};
  $('#iImp').onclick=async()=>{try{await muat();const ada=new Set(rows.map(x=>x.id));const list=$('#iTimpa').checked?KONTEN.BAWAAN:KONTEN.BAWAAN.filter(x=>!ada.has(x.id));flash($('#iMsg'),'Mengimpor '+list.length+' butir…',true);await DB.simpanKontenBanyak(list);await terapkanUlang();flash($('#iMsg'),list.length+' butir diimpor.',true)}catch(er){flash($('#iMsg'),er.message)}}}
+
+/* ---------- AKTIVITAS ANGGOTA ---------- */
+let pilihKirim=null,filterAk='semua';
+const hariIniAk=()=>window.AKT?AKT.hariIni():new Date().toLocaleDateString('sv-SE');
+const geserAk=(d,n)=>window.AKT?AKT.geser(d,n):d;
+const PERLU_SQL=`<div class="card pad"><h3>Fitur ini perlu diaktifkan sekali</h3><p>Jalankan berkas <b>fitur-admin-streak.sql</b> di Supabase: <b>SQL Editor → New query →</b> tempel isi berkas <b>→ Run</b>. Setelah itu muat ulang halaman ini.</p></div>`;
+async function dataAnggota(){const t=hariIniAk(),dari=geserAk(t,-29);
+ if(window.HADIR)await HADIR.muat();
+ const [ps,ak]=await Promise.all([DB.semuaProfil(),(async()=>{const r=await DB.sb.from('aktivitas').select('user_id,tgl,soal,kegiatan,jenis,terakhir').gte('tgl',dari);if(r.error)throw r.error;return r.data||[]})()]);
+ const per={};ak.forEach(r=>{(per[r.user_id]=per[r.user_id]||[]).push(r)});
+ return ps.map(p=>{const rs=(per[p.id]||[]).sort((a,b)=>a.tgl<b.tgl?1:-1),set=new Set(rs.map(r=>r.tgl)),kini=rs.find(r=>r.tgl===t),w=rs.filter(r=>r.tgl>=geserAk(t,-6));
+  const last=rs[0];const hariLalu=last?Math.round((new Date(t)-new Date(last.tgl))/864e5):null;
+  return {p,on:window.HADIR?HADIR.online(p.id):false,kini,soal7:w.reduce((a,r)=>a+r.soal,0),hari7:w.length,streak:window.AKT?AKT.hitungStreak(set):0,last,hariLalu,jenis:kini?kini.jenis:[]}})}
+async function aktivitas(){body().innerHTML='<p class="muted">Memuat…</p>';let L;try{L=await dataAnggota()}catch(e){body().innerHTML=/aktivitas|relation|schema/i.test(e.message||'')?PERLU_SQL:`<p class="err">${esc(e.message)}</p>`;return}
+ L.sort((a,b)=>(b.on-a.on));const grup={semua:L,online:L.filter(x=>x.on),belum:L.filter(x=>!x.kini),aktif:L.filter(x=>x.kini),lama:L.filter(x=>x.hariLalu==null||x.hariLalu>=3)};
+ const nmF={semua:'Semua',online:'Online sekarang',belum:'Belum aktif hari ini',aktif:'Sudah aktif hari ini',lama:'Tidak aktif 3 hari atau lebih'};
+ const tampil=grup[filterAk]||L,sel=new Set();
+ const lastTxt=x=>!x.last?'Belum pernah':x.hariLalu===0?'Hari ini, '+new Date(x.last.terakhir).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):x.hariLalu===1?'Kemarin':x.hariLalu+' hari lalu';
+ body().innerHTML=`<p class="muted">Admin hanya melihat jumlah aktivitas dan skor, bukan isi diary, logbook, jawaban simulasi, chat, atau lokasi.</p>
+ <div class="g4 akstat">${[['Anggota',L.length],['Online sekarang',grup.online.length],['Aktif hari ini',grup.aktif.length],['Belum aktif hari ini',grup.belum.length],['Soal hari ini (total)',L.reduce((a,x)=>a+(x.kini?x.kini.soal:0),0)]].map(([l,v])=>`<div class="card pad stat"><span class="small">${l}</span><b style="font-size:30px">${v}</b></div>`).join('')}</div>
+ <div class="chips" style="margin:14px 0 8px">${Object.keys(grup).map(k=>`<button data-fa="${k}" aria-pressed="${filterAk===k}">${nmF[k]} (${grup[k].length})</button>`).join('')}</div>
+ <div class="btns" style="margin:0 0 10px"><button class="ghost sm" id="akSemua">Pilih semua yang tampil</button><button class="sm" id="akIngat" disabled>Ingatkan yang dipilih</button><button class="ghost sm" id="akBelum"${grup.belum.length?'':' disabled'}>Ingatkan semua yang belum aktif hari ini (${grup.belum.length})</button></div>
+ <div class="card scroll"><table class="stack aktab"><thead><tr><th></th><th>Nama</th><th>Status</th><th>Hari ini</th><th>7 hari terakhir</th><th>Streak</th><th>Terakhir aktif</th><th></th></tr></thead><tbody>${tampil.map(x=>`<tr><td><input type="checkbox" data-ps="${x.p.id}" aria-label="Pilih ${esc(x.p.nama)}"></td><td data-l="Nama"><b>${esc(x.p.nama||'–')}</b>${x.p.username?`<br><span class="small">@${esc(x.p.username)}</span>`:''}</td><td data-l="Status"><span class="hdot" data-uid="${x.p.id}"></span> <span class="hst" data-hstat="${x.p.id}">Offline</span>${window.HADIR&&!HADIR.data[x.p.id]?'<span class="small"> belum tercatat</span>':''}</td><td data-l="Hari ini">${x.kini?`<span class="tag kt0">Aktif</span> ${x.kini.soal} soal${x.jenis.length?`<br><span class="small">${esc(x.jenis.filter(j=>j!=='buka').join(', '))}</span>`:''}`:'<span class="tag kt3">Belum</span>'}</td><td data-l="7 hari">${x.soal7} soal · ${x.hari7}/7 hari</td><td data-l="Streak">🔥 ${x.streak}</td><td data-l="Terakhir">${lastTxt(x)}</td><td>${x.kini?'':`<button class="ghost sm" data-ing="${x.p.id}">Ingatkan</button>`}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">Tidak ada anggota pada filter ini.</td></tr>'}</tbody></table></div>`;
+ if(window.HADIR)HADIR.hias(body());
+ const upd=()=>{const b=$('#akIngat');b.disabled=!sel.size;b.textContent=sel.size?`Ingatkan yang dipilih (${sel.size})`:'Ingatkan yang dipilih'};
+ body().querySelectorAll('[data-fa]').forEach(b=>b.onclick=()=>{filterAk=b.dataset.fa;aktivitas()});
+ body().querySelectorAll('[data-ps]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.ps):sel.delete(c.dataset.ps);upd()});
+ $('#akSemua').onclick=()=>{body().querySelectorAll('[data-ps]').forEach(c=>{c.checked=true;sel.add(c.dataset.ps)});upd()};
+ const keKirim=(ids,tpl)=>{pilihKirim={ids,tpl};tab='pesan';shell()};
+ $('#akIngat').onclick=()=>keKirim([...sel],'belum');
+ $('#akBelum').onclick=()=>{if(grup.belum.length)keKirim(grup.belum.map(x=>x.p.id),'belum')};
+ body().querySelectorAll('[data-ing]').forEach(b=>b.onclick=()=>keKirim([b.dataset.ing],'belum'))}
+
+/* ---------- KIRIM PESAN / PENGINGAT ---------- */
+const TPL={soal:['Latihan soal hari ini','Halo! Yuk kerjakan minimal 20 soal hari ini di Bank soal. Sedikit tapi rutin lebih menempel.','#banksoal'],
+ osce:['Persiapan OSCE','OSCE sudah dekat. Latih kata-kata AMPLE dan LEMON, lalu coba satu stasiun di Simulasi OSCE atau OSCE bergiliran bersama teman.','#osce'],
+ streak:['Jaga streak api kamu','Api streak kamu hampir padam. Kerjakan 1 soal atau buka satu materi hari ini supaya tetap menyala.','#beranda'],
+ belum:['Kamu belum belajar hari ini','Hai, hari ini belum ada aktivitas belajar. Luangkan 10 menit untuk latihan soal atau checklist bergambar, ya.','#banksoal'],
+ ceklis:['Latihan checklist praktik','Coba mode Peragakan dan Tebak gambar di Praktik checklist bergambar untuk persiapan ujian praktik.','#ceklis'],
+ bebas:['','','']};
+const TAUTAN=[['','Tanpa tautan'],['#beranda','Beranda'],['#banksoal','Bank soal & tryout'],['#osce','Simulasi OSCE'],['#ceklis','Praktik checklist bergambar'],['#ujian','Latihan UTS & UAS'],['#online','Main bareng'],['#materi','Materi umum'],['#kuliah','Materi mahasiswa']];
+async function pesan(){body().innerHTML='<p class="muted">Memuat…</p>';let ps;try{ps=await DB.semuaProfil()}catch(e){body().innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+ const pre=pilihKirim;pilihKirim=null;const sel=new Set(pre?pre.ids:[]);let ke=sel.size?'pilih':'semua';const t0=TPL[pre?pre.tpl:'soal'];
+ body().innerHTML=`<div class="g2"><div class="card pad"><h3>Kirim pesan atau pengingat</h3>
+ <label>Kirim ke</label><div class="chips" id="pkKe"><button data-ke="semua" aria-pressed="${ke==='semua'}">Semua anggota (${ps.length})</button><button data-ke="pilih" aria-pressed="${ke==='pilih'}">Anggota tertentu</button></div>
+ <div id="pkPilih" ${ke==='pilih'?'':'hidden'}><input id="pkCari" placeholder="Cari nama…"><div class="pklist" id="pkList"></div><p class="small" id="pkN"></p></div>
+ <label>Template</label><div class="chips" id="pkTpl">${[['soal','Latihan soal'],['osce','Persiapan OSCE'],['streak','Jaga streak'],['belum','Belum aktif'],['ceklis','Checklist'],['bebas','Tulis sendiri']].map(([k,n])=>`<button data-tp="${k}">${n}</button>`).join('')}</div>
+ <label for="pkJ">Judul</label><input id="pkJ" maxlength="120" value="${esc(t0[0])}">
+ <label for="pkI">Isi pesan</label><textarea id="pkI" rows="4" maxlength="2000">${esc(t0[1])}</textarea>
+ <label for="pkT">Tombol menuju</label><select id="pkT">${TAUTAN.map(([v,n])=>`<option value="${v}"${v===t0[2]?' selected':''}>${n}</option>`).join('')}</select>
+ <div class="btns"><button id="pkKirim">Kirim pesan</button></div><p id="pkMsg"></p>
+ <p class="small muted">Pesan muncul di beranda anggota dan langsung tampil sebagai notifikasi bila mereka sedang membuka web.</p></div>
+ <div class="card pad"><h3>Pesan terkirim</h3><div id="pkRiwayat"><p class="muted">Memuat…</p></div></div></div>`;
+ const nm={};ps.forEach(p=>nm[p.id]=p.nama||'Pengguna');
+ const daftar=f=>{$('#pkList').innerHTML=ps.filter(p=>!f||(p.nama||'').toLowerCase().includes(f)).map(p=>`<label class="chk"><input type="checkbox" data-pk="${p.id}"${sel.has(p.id)?' checked':''}> ${esc(p.nama||'–')}${p.username?` <span class="small">@${esc(p.username)}</span>`:''}</label>`).join('');$('#pkList').querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.pk):sel.delete(c.dataset.pk);$('#pkN').textContent=sel.size+' anggota dipilih'});$('#pkN').textContent=sel.size+' anggota dipilih'};daftar('');
+ $('#pkCari').oninput=e=>daftar(e.target.value.toLowerCase());
+ body().querySelectorAll('[data-ke]').forEach(b=>b.onclick=()=>{ke=b.dataset.ke;body().querySelectorAll('[data-ke]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#pkPilih').hidden=ke!=='pilih'});
+ body().querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{const t=TPL[b.dataset.tp];$('#pkJ').value=t[0];$('#pkI').value=t[1];$('#pkT').value=t[2];$('#pkJ').focus()});
+ const riwayat=async()=>{try{const {data,error}=await DB.sb.from('notifikasi').select('id,judul,isi,ke,created_at').order('created_at',{ascending:false}).limit(40);if(error)throw error;
+  $('#pkRiwayat').innerHTML=(data||[]).length?data.map(n=>`<div class="nitem"><div><b>${esc(n.judul)}</b><p>${esc(n.isi)}</p><span class="small">${new Date(n.created_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})} · ${n.ke?'untuk '+esc(nm[n.ke]||'anggota'):'untuk semua'}</span></div><button class="ghost sm" data-hn="${n.id}">Hapus</button></div>`).join(''):'<p class="muted">Belum ada pesan.</p>';
+  $('#pkRiwayat').querySelectorAll('[data-hn]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Yakin?';return}await DB.sb.from('notifikasi').delete().eq('id',b.dataset.hn);riwayat()})}catch(e){$('#pkRiwayat').innerHTML=/notifikasi|relation|schema/i.test(e.message||'')?PERLU_SQL:`<p class="err">${esc(e.message)}</p>`}};riwayat();
+ $('#pkKirim').onclick=async()=>{const j=$('#pkJ').value.trim(),isi=$('#pkI').value.trim(),tt=$('#pkT').value,m=$('#pkMsg');
+  if(!j){flash(m,'Judul wajib diisi.');return}if(ke==='pilih'&&!sel.size){flash(m,'Pilih minimal satu anggota.');return}
+  const rowsK=ke==='semua'?[{judul:j,isi,tautan:tt,ke:null}]:[...sel].map(id=>({judul:j,isi,tautan:tt,ke:id}));
+  $('#pkKirim').disabled=true;try{const {error}=await DB.sb.from('notifikasi').insert(rowsK);if(error)throw error;flash(m,ke==='semua'?'Pesan terkirim ke semua anggota.':`Pesan terkirim ke ${sel.size} anggota.`,true);riwayat()}catch(e){flash(m,/notifikasi|relation|schema/i.test(e.message||'')?'Jalankan fitur-admin-streak.sql di Supabase terlebih dahulu.':e.message)}$('#pkKirim').disabled=false}}
+
+/* ---------- SKOR GAME ---------- */
+const NAMA_GAME={tryout:'Tryout UKOM',uts:'Latihan UTS',uas:'Latihan UAS',kilat:'Kuis kilat',tebak:'Tebak alat',misi:'Misi kamar operasi',duel:'Duel / kuis online','mhs-kuis':'Kuis kuliah','mhs-hitung':'Hitung cepat','mhs-cocok':'Cocokkan istilah'};
+let gameF='semua';
+async function skor(){body().innerHTML='<p class="muted">Memuat…</p>';let rs;try{const {data,error}=await DB.sb.from('skor_game').select('user_id,game,mode,skor,created_at').order('created_at',{ascending:false}).limit(600);if(error)throw error;rs=data||[]}catch(e){body().innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+ const nm=await DB.nama([...new Set(rs.map(r=>r.user_id))]);const games=[...new Set(rs.map(r=>r.game))];const f=rs.filter(r=>gameF==='semua'||r.game===gameF);
+ const best={};f.forEach(r=>{const k=r.user_id+'|'+r.game;const b=best[k];if(!b)best[k]={u:r.user_id,g:r.game,top:r.skor,n:1,last:r.created_at};else{b.n++;if(r.skor>b.top)b.top=r.skor}});
+ const B=Object.values(best).sort((a,b)=>a.g<b.g?-1:a.g>b.g?1:b.top-a.top);const gn=g=>NAMA_GAME[g]||g;const tgl=d=>new Date(d).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+ body().innerHTML=`<div class="chips" style="margin-bottom:10px"><button data-gf="semua" aria-pressed="${gameF==='semua'}">Semua game (${rs.length})</button>${games.map(g=>`<button data-gf="${esc(g)}" aria-pressed="${gameF===g}">${esc(gn(g))}</button>`).join('')}</div>
+ <div class="g2"><div class="card pad"><h3>Skor terbaik per anggota</h3><div class="scroll"><table class="stack"><thead><tr><th>Anggota</th><th>Game</th><th>Terbaik</th><th>Main</th></tr></thead><tbody>${B.map(b=>`<tr><td data-l="Anggota">${esc(nm[b.u]||'Pengguna')}</td><td data-l="Game">${esc(gn(b.g))}</td><td data-l="Terbaik" class="n"><b>${b.top}</b></td><td data-l="Main">${b.n}×</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Belum ada skor.</td></tr>'}</tbody></table></div></div>
+ <div class="card pad"><h3>Permainan terbaru</h3><div class="scroll"><table class="stack"><thead><tr><th>Waktu</th><th>Anggota</th><th>Game</th><th>Skor</th></tr></thead><tbody>${f.slice(0,80).map(r=>`<tr><td data-l="Waktu">${tgl(r.created_at)}</td><td data-l="Anggota">${esc(nm[r.user_id]||'Pengguna')}</td><td data-l="Game">${esc(gn(r.game))}${r.mode&&r.mode!=='solo'?` <span class="small">(${esc(r.mode)})</span>`:''}</td><td data-l="Skor" class="n">${r.skor}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Belum ada skor.</td></tr>'}</tbody></table></div></div></div>`;
+ body().querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{gameF=b.dataset.gf;skor()})}
 
 AH.pages.admin=shell;
 AH.seedBila=async function(rowsAda){if(rowsAda.length)return rowsAda;try{await DB.simpanKontenBanyak(KONTEN.BAWAAN);return await DB.konten()}catch(e){console.warn('seed',e);return rowsAda}};

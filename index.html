@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261211d">
-<link rel="stylesheet" href="css/redesain.css?v=20261211d">
-<link rel="stylesheet" href="css/gelap.css?v=20261211d">
+<link rel="stylesheet" href="css/app.css?v=20261212a">
+<link rel="stylesheet" href="css/redesain.css?v=20261212a">
+<link rel="stylesheet" href="css/gelap.css?v=20261212a">
 </head>
 <body>
 <div class="pbar" id="pbar"></div>
@@ -71,6 +71,8 @@
 <div class="bhero" id="lanjut"></div>
 <div class="card pad bcount"><div class="bch"><h3>Hitung mundur</h3><a class="small" href="#profil">Atur tanggal</a></div><div id="countdown"></div></div>
 </div>
+<div class="card pad bnotif" id="notifBox" hidden></div>
+<div class="card pad bapi" id="apiCard"></div>
 <div class="bgrid">
 <div class="card pad"><div class="bch"><h3>Target hari ini</h3><span class="small" id="targetN"></span></div><div id="target" class="target"></div></div>
 <div class="card pad"><div class="bch"><h3>Pesan teman</h3><a class="small" href="#teman">Buka chat</a></div><div id="pesanBox"></div></div>
@@ -174,36 +176,40 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>window.THREE||document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>')</script>
-<script src="js/config.js?v=20261211d"></script>
-<script src="js/db.js?v=20261211d"></script>
-<script src="js/sumber.js?v=20261211d"></script>
-<script src="js/materi.js?v=20261211d"></script>
-<script src="js/latihan.js?v=20261211d"></script>
-<script src="js/materi2.js?v=20261211d"></script>
-<script src="js/materi-kuliah.js?v=20261211d"></script>
-<script src="js/alat3d.js?v=20261211d"></script>
-<script src="js/misi.js?v=20261211d"></script>
-<script src="js/konten2.js?v=20261211d"></script>
-<script src="js/konten.js?v=20261211d"></script>
-<script src="js/kesehatan.js?v=20261211d"></script>
-<script src="js/sehat.js?v=20261211d"></script>
-<script src="js/lokasi.js?v=20261211d"></script>
-<script src="js/ujian.js?v=20261211d"></script>
-<script src="js/ceklis-data.js?v=20261211d"></script>
-<script src="js/ceklis-gambar.js?v=20261211d"></script>
-<script src="js/ceklis.js?v=20261211d"></script>
-<script src="js/app.js?v=20261211d"></script>
-<script src="js/pribadi.js?v=20261211d"></script>
-<script src="js/sim.js?v=20261211d"></script>
-<script src="js/online.js?v=20261211d"></script>
-<script src="js/admin.js?v=20261211d"></script>
-<script src="js/banksoal-data.js?v=20261211d"></script>
-<script src="js/banksoal.js?v=20261211d"></script>
-<script src="js/dash.js?v=20261211d"></script>
-<script src="js/gamemhs.js?v=20261211d"></script>
-<script src="js/stiker.js?v=20261211d"></script>
-<script src="js/sosial.js?v=20261211d"></script>
-<script src="js/ui.js?v=20261211d"></script>
-<script src="js/boot.js?v=20261211d"></script>
+<script src="js/config.js?v=20261212a"></script>
+<script src="js/db.js?v=20261212a"></script>
+<script src="js/sumber.js?v=20261212a"></script>
+<script src="js/materi.js?v=20261212a"></script>
+<script src="js/latihan.js?v=20261212a"></script>
+<script src="js/materi2.js?v=20261212a"></script>
+<script src="js/materi-kuliah.js?v=20261212a"></script>
+<script src="js/alat3d.js?v=20261212a"></script>
+<script src="js/misi.js?v=20261212a"></script>
+<script src="js/konten2.js?v=20261212a"></script>
+<script src="js/konten.js?v=20261212a"></script>
+<script src="js/kesehatan.js?v=20261212a"></script>
+<script src="js/sehat.js?v=20261212a"></script>
+<script src="js/lokasi.js?v=20261212a"></script>
+<script src="js/ujian.js?v=20261212a"></script>
+<script src="js/ceklis-data.js?v=20261212a"></script>
+<script src="js/ceklis-gambar.js?v=20261212a"></script>
+<script src="js/osce-kampus.js?v=20261212a"></script>
+<script src="js/osce-bahan.js?v=20261212a"></script>
+<script src="js/ceklis.js?v=20261212a"></script>
+<script src="js/aktivitas.js?v=20261212a"></script>
+<script src="js/kehadiran.js?v=20261212a"></script>
+<script src="js/app.js?v=20261212a"></script>
+<script src="js/pribadi.js?v=20261212a"></script>
+<script src="js/sim.js?v=20261212a"></script>
+<script src="js/online.js?v=20261212a"></script>
+<script src="js/admin.js?v=20261212a"></script>
+<script src="js/banksoal-data.js?v=20261212a"></script>
+<script src="js/banksoal.js?v=20261212a"></script>
+<script src="js/dash.js?v=20261212a"></script>
+<script src="js/gamemhs.js?v=20261212a"></script>
+<script src="js/stiker.js?v=20261212a"></script>
+<script src="js/sosial.js?v=20261212a"></script>
+<script src="js/ui.js?v=20261212a"></script>
+<script src="js/boot.js?v=20261212a"></script>
 </body>
 </html>
